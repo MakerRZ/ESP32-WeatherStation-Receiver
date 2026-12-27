@@ -89,9 +89,9 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 | Station | Configuration | Frequency |
 |---------|---------------|-----------|
-| Bresser 6-in-1 | [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml) | 868 MHz |
-| Vevor 7-in-1 | [Basic](Devices/Vevor7in1/vevor7in1.yml), [with BME280](Devices/Vevor7in1/vevor7in1_BME280.yml), [with BME280 and dew point](Devices/Vevor7in1/vevor7in1_BME280_dewpoint.yml) | 868 MHz |
-| Infactory Wireless Sensor | [Infactory](Devices/Infactory_WirelessOutdoorSensor/Infactory.yml) | 433 MHz |
+| Bresser 6-in-1 | [Guide](Devices/Bresser6in1/readme.md), [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml) | 868 MHz |
+| Vevor 7-in-1 | [Guide](Devices/Vevor7in1/readme.md), [Basic](Devices/Vevor7in1/vevor7in1.yml), [with BME280](Devices/Vevor7in1/vevor7in1_BME280.yml), [with BME280 and dew point](Devices/Vevor7in1/vevor7in1_BME280_dewpoint.yml) | 868 MHz |
+| Infactory Wireless Sensor | [Guide](Devices/Infactory_WirelessOutdoorSensor/readme.md), [Infactory](Devices/Infactory_WirelessOutdoorSensor/Infactory.yml) | 433 MHz |
 | WS2902 / Fine Offset 7-in-1 | [Guide](Devices/AmbientWeather_WS2902/readme.md) | 868 MHz (EU), other versions see guide |
 | Fine Offset WH1080 / WH3080 | [Guide](Devices/FineOffset_WH1080/readme.md) | 868 MHz (EU), other versions see guide |
 | Ecowitt WS80 / WS90 | [Guide](Devices/Ecowitt_WS80_WS90/readme.md) | 868 MHz |
@@ -99,7 +99,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 ### Step by step
 
-1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer.
+1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer, Infactory needs 2026.11.0 or newer.
 2. Add your WiFi credentials to the ESPHome secrets:
 
    ```yaml
