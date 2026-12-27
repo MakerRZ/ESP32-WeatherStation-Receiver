@@ -91,7 +91,7 @@ interval:
 external_components:
   - source:
       type: git
-      url: https://github.com/MakerRZ/ESP32-WeatherStation-Reciever.git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Receiver.git
       ref: main
       path: Devices/Vevor7in1/components
     refresh: 0s

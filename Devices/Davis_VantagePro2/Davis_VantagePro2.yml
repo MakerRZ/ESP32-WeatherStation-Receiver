@@ -5,7 +5,7 @@
 # ESPHome example using an ESP32-C3 and CC1101
 #
 # Repository:
-# https://github.com/MakerRZ/ESP32-WeatherStation-Reciever
+# https://github.com/MakerRZ/ESP32-WeatherStation-Receiver
 #
 # Hardware:
 # ESP32-C3 DevKitM-1
@@ -35,7 +35,7 @@ substitutions:
 external_components:
   - source:
       type: git
-      url: https://github.com/MakerRZ/ESP32-WeatherStation-Reciever.git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Receiver.git
       ref: main
       path: Devices/Davis_VantagePro2/components
     refresh: 0s
