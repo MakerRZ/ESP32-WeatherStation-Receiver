@@ -28,6 +28,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 - Ambient Weather WS-2902 (Fine Offset WH24/WH65/WS69) ([info](Devices/AmbientWeather_WS2902/readme.md))
 - Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
 - Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](Devices/Ecowitt_WS80_WS90/readme.md))
+- Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](Devices/Davis_VantagePro2/readme.md))
 
 (More may follow)
 
