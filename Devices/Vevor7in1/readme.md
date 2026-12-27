@@ -44,6 +44,20 @@ reception status, time of the last telegram
    [1A2B] T=7.6°C H=78% wind=12.6 (gust 18.4) km/h ...
    ```
 
+## Set your time zone
+
+The configurations are set to `Europe/Berlin`. Change `timezone` to match where
+you live, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones):
+
+```yaml
+time:
+  - platform: sntp
+    timezone: Europe/Berlin   # change to your location, e.g. Europe/London
+```
+
+The time zone is used for the time of the last telegram. Outside Germany, you can
+also replace `de.pool.ntp.org` with a time server for your country.
+
 ## Troubleshooting
 
 | Problem | What to do |
@@ -66,7 +80,6 @@ reception status, time of the last telegram
   `illuminance_filter: false` under `vevor_decoder` to turn this off.
 - If the BME280 reads too warm, for example because it sits next to the ESP32,
   correct it with `offset` in the YAML.
-- If you are not in Germany, change `timezone` and `servers` under `time`.
 
 ## Credits
 

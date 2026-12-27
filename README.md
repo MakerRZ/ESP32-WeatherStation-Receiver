@@ -118,6 +118,9 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
    ```
 
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
+
+   **Bresser and Vevor:** Change `timezone` in the YAML to match where you live. It is set to `Europe/Berlin`, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+
 4. Connect the ESP32 via USB and flash it. Later updates work over WiFi.
 5. Open the log and wait for the first values. Depending on the station, this can take a few minutes.
 6. Add the device in Home Assistant under **Settings → Devices & services**. It is usually discovered automatically.

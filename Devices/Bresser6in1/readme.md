@@ -26,8 +26,20 @@ telegram
 4. Flash the ESP32-C3 and open the log. Every received packet appears as a
    `bresser_rx` line with RSSI, LQI and offset.
 
-If you are not in Germany, change `timezone` and `servers` under `time`. The
-time zone decides when the daily rainfall is reset.
+## Set your time zone
+
+The configurations are set to `Europe/Berlin`. Change `timezone` to match where
+you live, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones):
+
+```yaml
+time:
+  - platform: sntp
+    timezone: Europe/Berlin   # change to your location, e.g. Europe/London
+```
+
+The time zone is used for the time of the last telegram and decides when the
+daily rainfall is reset. Outside Germany, you can also replace `de.pool.ntp.org`
+with a time server for your country.
 
 ## Troubleshooting
 
