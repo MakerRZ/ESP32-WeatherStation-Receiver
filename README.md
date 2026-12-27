@@ -45,18 +45,97 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 - A desire to tinker and solder
 
 # Shopping list
-- ESP32 - Chip  
-(Any ESP32 should work. We've had good results with a Lolin ESP32-C3. If you plan to use Zigbee or Thread, you'll need an ESP32-C6.) 
-- CC1101 - Radio-Chip
-- bme280
+| Part | Notes |
+|------|-------|
+| ESP32 | All configurations are written for an ESP32-C3 (`esp32-c3-devkitm-1`). We've had good results with a Lolin ESP32-C3. Other ESP32 boards should work, but you have to adapt `board` and the pins. If you plan to use Zigbee or Thread, you'll need an ESP32-C6. |
+| CC1101 radio module | Module and antenna must match the frequency of your station, see [Choose your configuration](#choose-your-configuration). |
+| BME280 (optional) | Measures indoor temperature, humidity and air pressure. Only used by two of the Vevor configurations. |
+| Jumper wires, USB data cable | A charge-only USB cable does not work for flashing. |
 
+# Wiring
+All configurations in `Devices` use the same pins.
 
+### CC1101 (required)
 
+| CC1101 | ESP32-C3 |
+|--------|----------|
+| VCC    | 3V3      |
+| GND    | GND      |
+| SCK    | GPIO4    |
+| MISO   | GPIO5    |
+| MOSI   | GPIO2    |
+| CSN    | GPIO10   |
+| GDO0   | GPIO1    |
 
+GDO2 is not used and stays unconnected.
 
+> **Important:** The CC1101 runs on 3.3 V. Connecting it to 5 V can destroy the module.
+> The pin order differs between modules, so follow the labels or the datasheet of your module, not photos.
 
+### BME280 (optional)
 
+| BME280 | ESP32-C3 |
+|--------|----------|
+| VCC / VIN | 3V3   |
+| GND    | GND      |
+| SDA    | GPIO8    |
+| SCL    | GPIO6    |
 
+The configurations expect the I2C address `0x76`. Some modules use `0x77`. In that case, change `address` in the YAML.
+
+# Installation
+
+### Choose your configuration
+
+| Station | Configuration | Frequency |
+|---------|---------------|-----------|
+| Bresser 6-in-1 | [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml) | 868 MHz |
+| Vevor 7-in-1 | [Basic](Devices/Vevor7in1/vevor7in1.yml), [with BME280](Devices/Vevor7in1/vevor7in1_BME280.yml), [with BME280 and dew point](Devices/Vevor7in1/vevor7in1_BME280_dewpoint.yml) | 868 MHz |
+| Infactory Wireless Sensor | [Infactory](Devices/Infactory_WirelessOutdoorSensor/Infactory.yml) | 433 MHz |
+| WS2902 / Fine Offset 7-in-1 | [Guide](Devices/AmbientWeather_WS2902/readme.md) | 868 MHz (EU), other versions see guide |
+| Fine Offset WH1080 / WH3080 | [Guide](Devices/FineOffset_WH1080/readme.md) | 868 MHz (EU), other versions see guide |
+| Ecowitt WS80 / WS90 | [Guide](Devices/Ecowitt_WS80_WS90/readme.md) | 868 MHz |
+| Davis Vantage Pro2 / Pro2 Plus | [Guide](Devices/Davis_VantagePro2/readme.md) | 868 MHz (EU) |
+
+### Step by step
+
+1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer.
+2. Add your WiFi credentials to the ESPHome secrets:
+
+   ```yaml
+   wifi_ssid: "your-wifi-name"
+   wifi_password: "your-wifi-password"
+   ```
+
+   The **Vevor** configurations also need these three entries:
+
+   ```yaml
+   # 32 random bytes in Base64, e.g. from: openssl rand -base64 32
+   wetterstation__encryption_key: "your-key"
+   ota_password: "your-ota-password"
+   # at least 8 characters
+   fallback_password: "your-fallback-password"
+   ```
+
+3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
+4. Connect the ESP32 via USB and flash it. Later updates work over WiFi.
+5. Open the log and wait for the first values. Depending on the station, this can take a few minutes.
+6. Add the device in Home Assistant under **Settings → Devices & services**. It is usually discovered automatically.
+
+### Good to know
+
+- **Infactory:** The configuration only accepts sensors on channel 3. Set your sensor to channel 3 or change `x.channel != 3` in the YAML.
+- **Vevor:** If a neighbour has the same station, enter the ID from the log as `sensor_id` in the YAML.
+
+# Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| CC1101 is not detected | Check the wiring, especially 3V3, GND, CSN and MISO |
+| No values | Check that module and antenna match the frequency. Move the receiver closer to the station for a test |
+| Values are often missing | Improve the antenna or position. If the frequency offset is constantly far from 0, correct `frequency` in the YAML |
+| ESP32 is not found via USB | Try another cable. Hold BOOT while plugging in the ESP32 |
+| BME280 shows no values | Check SDA and SCL, then try the address `0x77` |
 
 ## Credits & Acknowledgements
 
