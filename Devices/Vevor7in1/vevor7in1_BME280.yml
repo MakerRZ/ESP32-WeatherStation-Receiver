@@ -1,8 +1,7 @@
 # CC1101 working, BME280 integrated.
 # BME280 measurements are updated after receiving a weather telegram.
 # BME280 temperature offset: 0°C.
-# Indoor dew point is calculated using BME280 values.
-# Outdoor dew point is calculated using VEVOR values.
+# No dew point calculations.
 
 esphome:
   name: weatherstation
@@ -97,29 +96,6 @@ sensor:
       oversampling: 16x
       filters:
         - offset: 0.0
-      on_value:
-        then:
-          - script.execute: calculate_indoor_dew_point
-
-  # Indoor dew point - calculated from BME280 values
-  - platform: template
-    name: "Indoor Dew Point"
-    id: indoor_dew_point
-    unit_of_measurement: "°C"
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 1
-    update_interval: never
-
-  # Outdoor dew point - calculated from VEVOR values
-  - platform: template
-    name: "Outdoor Dew Point"
-    id: outdoor_dew_point
-    unit_of_measurement: "°C"
-    device_class: temperature
-    state_class: measurement
-    accuracy_decimals: 1
-    update_interval: never
 
 # --------------------------------------------------
 # STATUS SENSORS
@@ -137,44 +113,6 @@ text_sensor:
     id: last_telegram
     icon: mdi:clock-check-outline
     update_interval: never
-
-# --------------------------------------------------
-# INDOOR DEW POINT CALCULATION
-# --------------------------------------------------
-
-script:
-
-  - id: calculate_indoor_dew_point
-    mode: restart
-    then:
-      - lambda: |-
-          if (!id(bme280_temperature).has_state() ||
-              !id(bme280_humidity).has_state())
-            return;
-
-          float temperature = id(bme280_temperature).state;
-          float humidity = id(bme280_humidity).state;
-
-          if (!std::isfinite(temperature) ||
-              !std::isfinite(humidity))
-            return;
-
-          if (humidity <= 0.0 || humidity > 100.0)
-            return;
-
-          const float a = 17.62;
-          const float b = 243.12;
-
-          float gamma =
-            std::log(humidity / 100.0) +
-            (a * temperature) / (b + temperature);
-
-          float dew_point =
-            (b * gamma) / (a - gamma);
-
-          if (std::isfinite(dew_point)) {
-            id(indoor_dew_point).publish_state(dew_point);
-          }
 
 # --------------------------------------------------
 # TELEGRAM RECEPTION STATUS
@@ -258,35 +196,6 @@ vevor_decoder:
   humidity:
     name: "Outdoor Humidity"
     id: outdoor_humidity
-    on_value:
-      then:
-        - lambda: |-
-            if (!id(outdoor_temperature).has_state())
-              return;
-
-            float temperature = id(outdoor_temperature).state;
-            float humidity = x;
-
-            if (!std::isfinite(temperature) ||
-                !std::isfinite(humidity))
-              return;
-
-            if (humidity <= 0.0 || humidity > 100.0)
-              return;
-
-            const float a = 17.62;
-            const float b = 243.12;
-
-            float gamma =
-              std::log(humidity / 100.0) +
-              (a * temperature) / (b + temperature);
-
-            float dew_point =
-              (b * gamma) / (a - gamma);
-
-            if (std::isfinite(dew_point)) {
-              id(outdoor_dew_point).publish_state(dew_point);
-            }
 
   wind_speed:
     name: "Wind Speed"
