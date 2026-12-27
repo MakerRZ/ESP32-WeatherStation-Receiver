@@ -1,0 +1,64 @@
+# Bresser 6-in-1
+
+Receives the outdoor unit of the Bresser 6-in-1 weather station with an ESP32-C3
+and a CC1101 and sends the values to Home Assistant via WiFi.
+
+**Sensors:** temperature, humidity, wind speed, wind gust, wind direction, rain
+total, UV index, battery, RSSI, link quality, frequency offset, time of the last
+telegram
+
+## Which file?
+
+| File | Adds |
+|------|------|
+| [`Bresser6in1_plainsensor.yml`](Bresser6in1_plainsensor.yml) | Sensor values only |
+| [`Bresser6in1_dewpoint.yml`](Bresser6in1_dewpoint.yml) | Dew point |
+| [`Bresser6in1_dewpoint_rainfall.yml`](Bresser6in1_dewpoint_rainfall.yml) | Dew point and daily rainfall |
+
+## Usage
+
+1. Wire the CC1101 as shown in the [main readme](../../README.md#wiring). Use a
+   module and antenna for 868 MHz.
+2. Create a new device in the ESPHome Device Builder (2026.1.0 or newer) and
+   replace its YAML with one of the files above. The decoder is downloaded from
+   this repository automatically.
+3. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
+4. Flash the ESP32-C3 and open the log. Every received packet appears as a
+   `bresser_rx` line with RSSI, LQI and offset.
+
+## Set your time zone
+
+The configurations are set to `Europe/Berlin`. Change `timezone` to match where
+you live, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones):
+
+```yaml
+time:
+  - platform: sntp
+    timezone: Europe/Berlin   # change to your location, e.g. Europe/London
+```
+
+The time zone is used for the time of the last telegram and decides when the
+daily rainfall is reset. Outside Germany, you can also replace `de.pool.ntp.org`
+with a time server for your country.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---------|------------|
+| No `bresser_rx` lines | Check wiring, antenna and `frequency` |
+| `bresser_rx` lines, but no values | The packet was damaged or comes from another device. Improve antenna or position |
+| `Offset` in the log constantly far from 0 Hz | Add the offset to `frequency`, subtract it if it is negative |
+| Values jump back and forth | A second Bresser station may be in range, see below |
+
+## Good to know
+
+- There is no filter for the station ID. If a neighbour has the same station,
+  its values are shown as well.
+- RSSI, link quality, frequency offset and "Last Telegram Received" are updated
+  by every received packet, even if it could not be decoded.
+- Wind speed is sent in m/s. You can change the unit in Home Assistant.
+- Rain total is a running total. Daily rainfall starts at 0 on the first start
+  and is reset at midnight. It is not reset if the ESP32 is off at midnight.
+- If the rain total of the station restarts, for example after a battery change,
+  daily rainfall can stay at 0 until the next midnight.
+- The outdoor unit does not send air pressure.
