@@ -27,6 +27,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 - Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
 - Ambient Weather WS-2902 (Fine Offset WH24/WH65/WS69) ([info](Devices/AmbientWeather_WS2902/readme.md))
 - Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
+- Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](Devices/Ecowitt_WS80_WS90/readme.md))
 
 (More may follow)
 
