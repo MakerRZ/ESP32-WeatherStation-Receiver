@@ -26,6 +26,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 - Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979))
 - Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
 - Ambient Weather WS-2902 (Fine Offset WH24/WH65/WS69) ([info](Devices/AmbientWeather_WS2902/readme.md))
+- Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
 
 (More may follow)
 
