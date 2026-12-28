@@ -55,6 +55,8 @@ esp32:
 logger:
   level: ${log_level}
   hardware_uart: ${usb_port}
+  logs:
+    sensor: INFO             # values are logged by on_value below (tag: davis)
 
 api:
 
@@ -112,37 +114,64 @@ davis_decoder:
 
   temperature:
     name: Temperature
+    on_value:
+      - logger.log: {tag: davis, format: "Temperature: %.1f °C", args: [x]}
   humidity:
     name: Humidity
+    on_value:
+      - logger.log: {tag: davis, format: "Humidity: %.1f %%", args: [x]}
   wind_speed:
     name: Wind Speed
     filters:
       - throttle_average: 10s
+    on_value:
+      - logger.log: {tag: davis, format: "Wind speed: %.1f km/h", args: [x]}
   wind_gust:
     name: Wind Gust (10 min)
+    on_value:
+      - logger.log: {tag: davis, format: "Wind gust (10 min): %.1f km/h", args: [x]}
   wind_direction:
     name: Wind Direction
     filters:
       - throttle: 10s
+    on_value:
+      - logger.log: {tag: davis, format: "Wind direction: %.0f°", args: [x]}
   rain:
     name: Rain Total
+    on_value:
+      - logger.log: {tag: davis, format: "Rain total: %.1f mm", args: [x]}
   rain_rate:
     name: Rain Rate
+    on_value:
+      - logger.log: {tag: davis, format: "Rain rate: %.1f mm/h", args: [x]}
   uv_index:
     name: UV Index
+    on_value:
+      - logger.log: {tag: davis, format: "UV index: %.1f", args: [x]}
   solar_radiation:
     name: Solar Radiation
+    on_value:
+      - logger.log: {tag: davis, format: "Solar radiation: %.0f W/m²", args: [x]}
 
   # Diagnostics
   battery_low:
     name: Battery Outdoor Unit
+    trigger_on_initial_state: true
+    on_state:
+      - logger.log: {tag: davis, format: "Battery outdoor unit: %s", args: ['x ? "LOW" : "OK"']}
   rssi:
     name: RSSI
     filters:
       - throttle_average: 60s
+    on_value:
+      - logger.log: {tag: davis, format: "RSSI: %.0f dBm", args: [x]}
   frequency_offset:
     name: Frequency Offset
     filters:
       - throttle: 60s
+    on_value:
+      - logger.log: {tag: davis, format: "Frequency offset: %.1f kHz", args: [x]}
   reception:
     name: Reception
+    on_value:
+      - logger.log: {tag: davis, format: "Reception: %.0f %%", args: [x]}
