@@ -28,6 +28,7 @@ external_components:
 esphome:
   name: bresser-weather
   friendly_name: Bresser Weather Station
+  min_version: 2026.8.0
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -76,9 +77,13 @@ cc1101:
   symbol_rate: 8200
   fsk_deviation: 57kHz
   filter_bandwidth: 270kHz
+  # Keeps frequency correction and clock recovery active on weak signals
+  foc_bs_cs_gate: false
 
   packet_mode: true
-  packet_length: 26
+  # Exact length of a telegram. With a higher value, RSSI, link quality and
+  # offset are measured after the station has stopped sending.
+  packet_length: 18
   crc_enable: false
 
   sync_mode: 16/16
@@ -89,6 +94,11 @@ cc1101:
   on_packet:
     then:
       - lambda: |-
+          // Decode the packet. Stop here if it is noise or another device,
+          // so that all values below belong to the weather station.
+          if (!id(bresser_decoder_instance).decode(x))
+            return;
+
           // Publish radio statistics
           id(cc1101_rssi).publish_state(rssi);
           id(cc1101_lqi).publish_state(lqi);
@@ -107,9 +117,6 @@ cc1101:
           ESP_LOGI("bresser_rx",
             "RSSI: %.1f dBm | LQI: %u | Offset: %.0f Hz",
             rssi, lqi, freq_offset);
-
-          // Forward packet to Bresser decoder
-          id(bresser_decoder_instance).decode(x);
 
 # Radio diagnostics
 sensor:

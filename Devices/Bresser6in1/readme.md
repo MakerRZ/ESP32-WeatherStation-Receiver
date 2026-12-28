@@ -19,12 +19,20 @@ telegram
 
 1. Wire the CC1101 as shown in the [main readme](../../README.md#wiring). Use a
    module and antenna for 868 MHz.
-2. Create a new device in the ESPHome Device Builder (2026.1.0 or newer) and
+2. Create a new device in the ESPHome Device Builder (2026.8.0 or newer) and
    replace its YAML with one of the files above. The decoder is downloaded from
    this repository automatically.
 3. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
-4. Flash the ESP32-C3 and open the log. Every received packet appears as a
-   `bresser_rx` line with RSSI, LQI and offset.
+4. Flash the ESP32-C3 and open the log. Every telegram of the station
+   appears with its values, followed by a `bresser_rx` line with RSSI, LQI and
+   offset. Temperature and rain are sent in turns:
+
+   ```text
+   [bresser]: Station ID 0x188002C3, wind 4.0 m/s, gust 5.7 m/s, 276°
+   [bresser]: 11.8 °C, 81 %, battery ok
+   [bresser]: UV index 0.0
+   [bresser_rx]: RSSI: -85.0 dBm | LQI: 20 | Offset: 3000 Hz
+   ```
 
 ## Set your time zone
 
@@ -45,8 +53,8 @@ with a time server for your country.
 
 | Problem | What to do |
 |---------|------------|
-| No `bresser_rx` lines | Check wiring, antenna and `frequency` |
-| `bresser_rx` lines, but no values | The packet was damaged or comes from another device. Improve antenna or position |
+| No values in the log | Check wiring, antenna and `frequency`. Set the logger to `level: DEBUG` to see ignored packets as well |
+| Only `Noise or damaged packet` with `DEBUG` | The station is not received. Move the receiver closer to the station, improve the antenna |
 | `Offset` in the log constantly far from 0 Hz | Add the offset to `frequency`, subtract it if it is negative |
 | Values jump back and forth | A second Bresser station may be in range, see below |
 
@@ -54,8 +62,8 @@ with a time server for your country.
 
 - There is no filter for the station ID. If a neighbour has the same station,
   its values are shown as well.
-- RSSI, link quality, frequency offset and "Last Telegram Received" are updated
-  by every received packet, even if it could not be decoded.
+- RSSI, link quality, frequency offset and "Last Telegram Received" are only
+  updated by telegrams of a Bresser station, not by noise.
 - Wind speed is sent in m/s. You can change the unit in Home Assistant.
 - Rain total is a running total. Daily rainfall starts at 0 on the first start
   and is reset at midnight. It is not reset if the ESP32 is off at midnight.
