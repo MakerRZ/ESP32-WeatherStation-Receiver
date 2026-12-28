@@ -50,16 +50,41 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 |------|-------|
 | ESP32 | All configurations are written for an ESP32-C3 (`esp32-c3-devkitm-1`). We've had good results with a Lolin ESP32-C3. Other ESP32 boards should work, but you have to adapt `board` and the pins. If you plan to use Zigbee or Thread, you'll need an ESP32-C6. |
 | CC1101 radio module | Module and antenna must match the frequency of your station, see [Choose your configuration](#choose-your-configuration). |
+| Pitch adapter board (recommended) | 2.00 mm to 2.54 mm, 8 pins in a single row. Only for the green, square CC1101 modules, see [Soldering](#soldering). |
 | BME280 (optional) | Measures indoor temperature, humidity and air pressure. Only used by two of the Vevor configurations. |
 | Jumper wires, USB data cable | A charge-only USB cable does not work for flashing. |
 
 # Soldering
-Most CC1101 modules are very small. Their pins often have a pitch of 2 mm instead of the usual 2.54 mm, so standard pin headers and breadboards do not fit. Check the pitch before you order pin headers.
+Whether you need to solder the CC1101 depends on the type of your module:
 
-1. Solder a matching pin header to the CC1101 module first.
+| CC1101 module | Typical connection | Adapter board |
+|---------------|--------------------|---------------|
+| **Green, square** | 8 pins in a single row, 2.00 mm pitch | Recommended |
+| **Blue, elongated** | Usually a 2x4 pin header, 2.54 mm pitch | Not needed, plug the jumper wires directly onto the header |
+
+Designs vary, so check the pitch and the number of pins of your module before you order parts.
+
+### Recommended for green modules: use an adapter board
+
+Standard pin headers and breadboards have a pitch of 2.54 mm, so the green modules do not fit. A small adapter board from **2.00 mm to 2.54 mm (8 pins, single row)** solves this, and you don't have to solder wires to the tiny pins of the module.
+
+![Adapter board from 2.00 mm to 2.54 mm pitch](images/pitch-adapter.svg)
+
+1. Solder the CC1101 module to the 2.00 mm side, for example with a 2.00 mm pin header.
+2. Solder a standard 2.54 mm pin header to the other side.
+3. Put the adapter on a breadboard or connect it with jumper wires.
+
+The adapter is wired straight through: pin 1 goes to pin 1, pin 2 to pin 2, and so on. The square pad marks pin 1. These numbers are not signal names, so always follow the labels of your CC1101 module. The adapter does not convert the voltage either, the module still needs 3.3 V.
+
+### Without an adapter board
+
+1. Solder a matching 2.00 mm pin header to the CC1101 module first.
 2. Then solder the jumper wires directly to the longer legs of the pin header.
 3. Insulate every soldered wire, for example with heat shrink tubing, so that neighbouring pins cannot touch.
-4. Check for short circuits before you connect power, especially between VCC and GND.
+
+### Before you connect power
+
+Check for short circuits, especially between VCC and GND. Do not plug a blue module with a 2x4 pin header straight into a breadboard: pins facing each other can end up in the same row and be shorted.
 
 Take your time, and get some help if you have little soldering experience.
 
