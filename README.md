@@ -158,7 +158,6 @@ This project builds upon the excellent work and contributions of other developer
 
 Special thanks to:
 
-- **[Martin-Laclaustra](https://github.com/Martin-Laclaustra)** – For developing the original BresserWeatherSensorReceiver library.
 - **[RTL_433 - project](https://github.com/merbanan/rtl_433)** - without them, this project would not have been possible
 
 Thank you to all developers and contributors who make their work available to the open-source community. Their contributions provide a valuable foundation for projects like this one.
