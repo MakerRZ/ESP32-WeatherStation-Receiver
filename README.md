@@ -22,23 +22,23 @@ To use the weather data in a different way, you’ll need to build your own rece
 
 By the end of 2026, a custom receiver can be built for a few specific weather stations:
 
+- Bresser 5-in-1 (older protocol), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Bresser5in1/readme.md))
 - Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
-- Bresser 7-in-1 (e.g. WLAN ClearView) ([info](Devices/Bresser7in1/readme.md))
-- Bresser 5-in-1 (older protocol), experimental ([info](Devices/Bresser5in1/readme.md))
-- Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979))
-- Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
-- Fine Offset 7-in-1 outdoor sensor / WS2902 ([info](Devices/AmbientWeather_WS2902/readme.md)). Should work with:
-  - Fine Offset WH24 / WH65 / WS69
+- Bresser 7-in-1 (e.g. WLAN ClearView) ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Bresser7in1/readme.md))
+- Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Davis_VantagePro2/readme.md))
+- Ecowitt / Fine Offset sensors (e.g. WH31, WH40, WH51, also several at once); experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Ecowitt_Sensors/readme.md))
+- Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Ecowitt_WS80_WS90/readme.md))
+- Fine Offset 7-in-1 outdoor sensor / WS2902 ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/AmbientWeather_WS2902/readme.md)). Should work with:
   - Ambient Weather WS-2902
   - Ecowitt WS2910
+  - ELV WS980WiFi
+  - Fine Offset WH24 / WH65 / WS69
   - Froggit WH3000SE / WH4000SE
   - Sainlogic WS3500
-  - ELV WS980WiFi
-  - and more. See the [full list](Devices/AmbientWeather_WS2902/readme.md#compatible-stations)
-- Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
-- Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](Devices/Ecowitt_WS80_WS90/readme.md))
-- Ecowitt / Fine Offset sensors (e.g. WH31, WH40, WH51, also several at once); experimental ([info](Devices/Ecowitt_Sensors/readme.md))
-- Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](Devices/Davis_VantagePro2/readme.md))
+  - and more. See the [full list](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/AmbientWeather_WS2902/readme.md#compatible-stations)
+- Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/FineOffset_WH1080/readme.md))
+- Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
+- Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979))
 
 (More may follow)
 
