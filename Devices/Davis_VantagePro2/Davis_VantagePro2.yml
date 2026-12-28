@@ -28,7 +28,7 @@ substitutions:
   # Boards with a USB-serial chip (CP2102, CH340): UART0
   usb_port: USB_SERIAL_JTAG
 
-  # DEBUG shows every radio packet. Set to INFO once everything works
+  # DEBUG shows radio packets and decoded values. Set to INFO once everything works
   log_level: DEBUG
 
 # The decoder is downloaded from GitHub automatically
@@ -55,8 +55,6 @@ esp32:
 logger:
   level: ${log_level}
   hardware_uart: ${usb_port}
-  logs:
-    sensor: INFO
 
 api:
 
