@@ -53,6 +53,18 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 | BME280 (optional) | Measures indoor temperature, humidity and air pressure. Only used by two of the Vevor configurations. |
 | Jumper wires, USB data cable | A charge-only USB cable does not work for flashing. |
 
+# Soldering
+Most CC1101 modules are very small. Their pins often have a pitch of 2 mm instead of the usual 2.54 mm, so standard pin headers and breadboards do not fit. Check the pitch before you order pin headers.
+
+1. Solder a matching pin header to the CC1101 module first.
+2. Then solder the jumper wires directly to the longer legs of the pin header.
+3. Insulate every soldered wire, for example with heat shrink tubing, so that neighbouring pins cannot touch.
+4. Check for short circuits before you connect power, especially between VCC and GND.
+
+Take your time, and get some help if you have little soldering experience.
+
+> **Tip:** Many modules sold online are made for 433 MHz. Most stations in this project need a module **and** an antenna for 868 MHz, see [Choose your configuration](#choose-your-configuration).
+
 # Wiring
 All configurations in `Devices` use the same pins.
 
