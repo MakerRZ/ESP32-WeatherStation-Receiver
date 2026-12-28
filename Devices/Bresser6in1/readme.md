@@ -14,6 +14,7 @@ telegram
 | [`Bresser6in1_plainsensor.yml`](Bresser6in1_plainsensor.yml) | Sensor values only |
 | [`Bresser6in1_dewpoint.yml`](Bresser6in1_dewpoint.yml) | Dew point |
 | [`Bresser6in1_dewpoint_rainfall.yml`](Bresser6in1_dewpoint_rainfall.yml) | Dew point and daily rainfall |
+| [`Bresser6in1_station_filter.yml`](Bresser6in1_station_filter.yml) | Filter for the station ID, see [below](#station-filter) |
 
 ## Usage
 
@@ -49,6 +50,20 @@ The time zone is used for the time of the last telegram and decides when the
 daily rainfall is reset. Outside Germany, you can also replace `de.pool.ntp.org`
 with a time server for your country.
 
+## Station filter
+
+`Bresser6in1_station_filter.yml` uses its own decoder, `bresser6in1_decoder`.
+Enter the ID from the log as `station_id`, and all other stations are ignored:
+
+```yaml
+substitutions:
+  station_id: "0x188002C3"   # 0 accepts every station
+```
+
+Sensors you do not need can be removed from the YAML. The entities have
+different names than in the other files, so Home Assistant creates new ones if
+you switch. The time of the last telegram is not included.
+
 ## Troubleshooting
 
 | Problem | What to do |
@@ -60,8 +75,8 @@ with a time server for your country.
 
 ## Good to know
 
-- There is no filter for the station ID. If a neighbour has the same station,
-  its values are shown as well.
+- Only `Bresser6in1_station_filter.yml` has a filter for the station ID. With the
+  other files, the values of a neighbour's station are shown as well.
 - RSSI, link quality, frequency offset and "Last Telegram Received" are only
   updated by telegrams of a Bresser station, not by noise.
 - Wind speed is sent in m/s. You can change the unit in Home Assistant.
@@ -73,6 +88,6 @@ with a time server for your country.
 
 ## License
 
-The decoder in `components/bresser_decoder` is ported from
+The decoders in `components` are ported from
 [rtl_433](https://github.com/merbanan/rtl_433) and licensed under
-GPL-2.0-or-later, see the `COPYING` file in that folder.
+GPL-2.0-or-later, see the `COPYING` file in their folders.

@@ -23,6 +23,8 @@ To use the weather data in a different way, you’ll need to build your own rece
 By the end of 2026, a custom receiver can be built for a few specific weather stations:
 
 - Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
+- Bresser 7-in-1 (e.g. WLAN ClearView) ([info](Devices/Bresser7in1/readme.md))
+- Bresser 5-in-1 (older protocol), experimental ([info](Devices/Bresser5in1/readme.md))
 - Vevor 7-in-1 ([info](https://www.vevor.com/weather-station-c_12074/vevor-7-in-1-wi-fi-weather-station-7-5-in-color-display-home-weather-station-indoor-outdoor-with-solar-wireless-outdoor-sensor-alarm-alerts-for-temperature-humidity-wind-speed-direction-rain-p_010918829979))
 - Infactory Wireless Sensor Wetterstation (sold in Germany by [Pearl](https://www.pearl.de/a-NC3982-3041.shtml))
 - Fine Offset 7-in-1 outdoor sensor / WS2902 ([info](Devices/AmbientWeather_WS2902/readme.md)). Should work with:
@@ -127,7 +129,9 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 | Station | Configuration | Frequency |
 |---------|---------------|-----------|
-| Bresser 6-in-1 | [Guide](Devices/Bresser6in1/readme.md), [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml) | 868 MHz |
+| Bresser 6-in-1 | [Guide](Devices/Bresser6in1/readme.md), [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml), [with station filter](Devices/Bresser6in1/Bresser6in1_station_filter.yml) | 868 MHz |
+| Bresser 7-in-1 | [Guide](Devices/Bresser7in1/readme.md), [Basic](Devices/Bresser7in1/Bresser7in1.yml) | 868 MHz |
+| Bresser 5-in-1 | [Guide](Devices/Bresser5in1/readme.md), [Basic](Devices/Bresser5in1/Bresser5in1.yml) | 868 MHz |
 | Vevor 7-in-1 | [Guide](Devices/Vevor7in1/readme.md), [Basic](Devices/Vevor7in1/vevor7in1.yml), [with BME280](Devices/Vevor7in1/vevor7in1_BME280.yml), [with BME280 and dew point](Devices/Vevor7in1/vevor7in1_BME280_dewpoint.yml) | 868 MHz |
 | Infactory Wireless Sensor | [Guide](Devices/Infactory_WirelessOutdoorSensor/readme.md), [Infactory](Devices/Infactory_WirelessOutdoorSensor/Infactory.yml) | 433 MHz |
 | WS2902 / Fine Offset 7-in-1 | [Guide](Devices/AmbientWeather_WS2902/readme.md) | 868 MHz (EU), other versions see guide |
@@ -156,7 +160,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
 
-   **Bresser and Vevor:** Change `timezone` in the YAML to match where you live. It is set to `Europe/Berlin`, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+   **Bresser 6-in-1 and Vevor:** If the YAML contains `timezone`, change it to match where you live. It is set to `Europe/Berlin`, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
 
 4. Connect the ESP32 via USB and flash it. Later updates work over WiFi.
 5. Open the log and wait for the first values. Depending on the station, this can take a few minutes.
