@@ -1,0 +1,171 @@
+# Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz)
+#
+# Experimental, not yet tested with a real station.
+#
+# ESPHome example using an ESP32-C3 and CC1101
+#
+# Version without WiFi: values are only shown in the log over USB.
+# No Home Assistant connection, no OTA updates (flash over USB).
+#
+# Repository:
+# https://github.com/MakerRZ/ESP32-WeatherStation-Receiver
+#
+# Hardware:
+# ESP32-C3 DevKitM-1
+# CC1101 868 MHz module
+#
+# Wiring:
+# CC1101 VCC  -> 3V3
+# CC1101 GND  -> GND
+# CC1101 SCK  -> GPIO4
+# CC1101 MISO -> GPIO5
+# CC1101 MOSI -> GPIO2
+# CC1101 CS   -> GPIO10
+# CC1101 GDO0 -> GPIO1
+
+substitutions:
+  # ID of the outdoor unit, factory default is 1
+  transmitter_id: "1"
+
+  # Native USB of the ESP32-C3 (e.g. LOLIN C3): USB_SERIAL_JTAG
+  # Boards with a USB-serial chip (CP2102, CH340): UART0
+  usb_port: USB_SERIAL_JTAG
+
+  # DEBUG shows radio packets and decoded values. Keep DEBUG, INFO hides the values
+  log_level: DEBUG
+
+# The decoder is downloaded from GitHub automatically
+external_components:
+  - source:
+      type: git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Receiver.git
+      ref: main
+      path: Devices/Davis_VantagePro2/components
+    refresh: 0s
+    components:
+      - davis_decoder
+
+esphome:
+  name: davis-vantage-pro2-usb
+  friendly_name: Davis Vantage Pro2 USB
+  min_version: 2026.2.0
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: ${log_level}
+  hardware_uart: ${usb_port}
+  logs:
+    sensor: INFO             # values are logged by on_value below (tag: davis)
+
+# --------------------------------------------------
+# SPI interface
+# --------------------------------------------------
+
+spi:
+  clk_pin: GPIO4
+  miso_pin: GPIO5
+  mosi_pin: GPIO2
+
+# --------------------------------------------------
+# CC1101 radio configuration
+# --------------------------------------------------
+
+cc1101:
+  id: radio
+  cs_pin: GPIO10
+  gdo0_pin: GPIO1
+
+  frequency: 868.3MHz        # start value, davis_decoder takes over
+  modulation_type: GFSK
+  symbol_rate: 19200
+  fsk_deviation: 9.5kHz
+  filter_bandwidth: 102kHz   # one channel only (spacing is 120 kHz)
+  magn_target: 33dB
+  max_dvga_gain: "-1"
+
+  packet_mode: true
+  packet_length: 10
+  crc_enable: false          # the decoder checks the Davis checksum
+  whitening: false
+
+  sync_mode: 16/16
+  sync1: 0xCB
+  sync0: 0x89
+
+# --------------------------------------------------
+# Decoder and sensors
+# Remove any sensor you do not need.
+# --------------------------------------------------
+
+davis_decoder:
+  cc1101_id: radio
+  transmitter_id: ${transmitter_id}
+  rain_per_tip: 0.2          # mm, use 0.254 for a US rain gauge
+
+  temperature:
+    name: Temperature
+    on_value:
+      - logger.log: {tag: davis, format: "Temperature: %.1f °C", args: [x]}
+  humidity:
+    name: Humidity
+    on_value:
+      - logger.log: {tag: davis, format: "Humidity: %.1f %%", args: [x]}
+  wind_speed:
+    name: Wind Speed
+    filters:
+      - throttle_average: 10s
+    on_value:
+      - logger.log: {tag: davis, format: "Wind speed: %.1f km/h", args: [x]}
+  wind_gust:
+    name: Wind Gust (10 min)
+    on_value:
+      - logger.log: {tag: davis, format: "Wind gust (10 min): %.1f km/h", args: [x]}
+  wind_direction:
+    name: Wind Direction
+    filters:
+      - throttle: 10s
+    on_value:
+      - logger.log: {tag: davis, format: "Wind direction: %.0f°", args: [x]}
+  rain:
+    name: Rain Total
+    on_value:
+      - logger.log: {tag: davis, format: "Rain total: %.1f mm", args: [x]}
+  rain_rate:
+    name: Rain Rate
+    on_value:
+      - logger.log: {tag: davis, format: "Rain rate: %.1f mm/h", args: [x]}
+  uv_index:
+    name: UV Index
+    on_value:
+      - logger.log: {tag: davis, format: "UV index: %.1f", args: [x]}
+  solar_radiation:
+    name: Solar Radiation
+    on_value:
+      - logger.log: {tag: davis, format: "Solar radiation: %.0f W/m²", args: [x]}
+
+  # Diagnostics
+  battery_low:
+    name: Battery Outdoor Unit
+    trigger_on_initial_state: true
+    on_state:
+      - logger.log: {tag: davis, format: "Battery outdoor unit: %s", args: ['x ? "LOW" : "OK"']}
+  rssi:
+    name: RSSI
+    filters:
+      - throttle_average: 60s
+    on_value:
+      - logger.log: {tag: davis, format: "RSSI: %.0f dBm", args: [x]}
+  frequency_offset:
+    name: Frequency Offset
+    filters:
+      - throttle: 60s
+    on_value:
+      - logger.log: {tag: davis, format: "Frequency offset: %.1f kHz", args: [x]}
+  reception:
+    name: Reception
+    on_value:
+      - logger.log: {tag: davis, format: "Reception: %.0f %%", args: [x]}
