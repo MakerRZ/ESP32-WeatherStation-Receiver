@@ -1,214 +1,114 @@
 #pragma once
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Bresser 6-in-1 weather station protocol, no ESPHome dependencies.
+// Ported from rtl_433, src/devices/bresser_6in1.c
+// Copyright (C) 2019 Christian W. Zuckschwerdt <zany@triq.net>
+//
+// Payload after the sync word 2D D4, 18 bytes, one letter per hex digit:
+//   DDDD IIIIIIII T C GGG AAA WWW .  and then one of
+//   temperature telegram: TTT S HH UUU 0 KK
+//   rain telegram:        RRRRRR   ... 1 KK
+//
+//   D digest    I station ID   T sensor type   C startup flag and channel
+//   G gust      A average wind: digits 1 and 2 follow in byte 9, digit 3 in byte 8
+//   W direction S sign (bit 3) and battery good (bit 1)
+//   K checksum
+// All values are decimal digits. Gust, average wind, UV and rain are inverted.
 
+#include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
 namespace bresser {
 
-struct Result {
-  bool valid = false;
+static constexpr size_t FRAME_BYTES = 18;
+static constexpr uint8_t SENSOR_TYPE_WEATHER_STATION = 1;
 
-  bool battery_valid = false;
-  bool battery_ok = false;
+enum class Result { OK, TOO_SHORT, BAD_DIGEST, BAD_CHECKSUM, OTHER_SENSOR };
 
-  bool wind_valid = false;
-  float wind_gust = 0.0f;
-  float wind_speed = 0.0f;
-  int wind_direction = 0;
-
-  bool temperature_humidity_valid = false;
-  float temperature = 0.0f;
-  int humidity = 0;
-
-  bool uv_valid = false;
-  float uv_index = 0.0f;
-
-  bool rain_valid = false;
-  float rain_total = 0.0f;
+// Values that are invalid or not part of the telegram are NAN.
+struct Reading {
+  uint32_t station_id{0};
+  int8_t battery_low{-1};      // -1: not part of this telegram
+  float temperature{NAN};      // °C
+  float humidity{NAN};         // %
+  float wind_speed{NAN};       // m/s
+  float wind_gust{NAN};        // m/s
+  float wind_direction{NAN};   // °
+  float uv_index{NAN};
+  float rain{NAN};             // mm, running total
 };
 
-inline Result decode(const std::vector<uint8_t> &x) {
-  Result result;
-
-  if (x.size() < 18)
-    return result;
-
-  // LFSR-16-Digest prüfen
+// LFSR-16 digest, generator 0x8810, key 0x5412
+inline uint16_t digest16(const uint8_t *data, size_t len) {
+  uint16_t sum = 0;
   uint16_t key = 0x5412;
-  uint16_t digest = 0;
+  for (size_t bit = 0; bit < len * 8; bit++) {
+    if (data[bit / 8] & (0x80 >> (bit % 8)))
+      sum ^= key;
+    key = (key >> 1) ^ ((key & 1) ? 0x8810 : 0);
+  }
+  return sum;
+}
 
-  for (int k = 2; k < 17; k++) {
-    uint8_t data = x[k];
+// Reads "count" decimal digits from the lowest hex digits of "value".
+// Returns "scale" times the number, or NAN if one of them is not a decimal digit.
+inline float digits(uint32_t value, int count, float scale) {
+  int number = 0;
+  for (int shift = (count - 1) * 4; shift >= 0; shift -= 4) {
+    const int digit = (value >> shift) & 0x0F;
+    if (digit > 9)
+      return NAN;
+    number = number * 10 + digit;
+  }
+  return number * scale;
+}
 
-    for (int i = 7; i >= 0; i--) {
-      if ((data >> i) & 1)
-        digest ^= key;
+// The first FRAME_BYTES bytes are decoded, everything after them is ignored.
+inline Result decode(const std::vector<uint8_t> &b, Reading &r) {
+  if (b.size() < FRAME_BYTES)
+    return Result::TOO_SHORT;
+  if (digest16(&b[2], 15) != (b[0] << 8 | b[1]))
+    return Result::BAD_DIGEST;
+  uint8_t sum = 0;
+  for (size_t i = 2; i < FRAME_BYTES; i++)
+    sum += b[i];
+  if (sum != 0xFF)
+    return Result::BAD_CHECKSUM;
+  // Room, pool and soil sensors use the same telegram
+  if (b[6] >> 4 != SENSOR_TYPE_WEATHER_STATION)
+    return Result::OTHER_SENSOR;
 
-      key = (key & 1)
-        ? ((key >> 1) ^ 0x8810)
-        : (key >> 1);
-    }
+  r.station_id = (uint32_t) b[2] << 24 | (uint32_t) b[3] << 16 | (uint32_t) b[4] << 8 | b[5];
+
+  // Wind is part of every telegram
+  const uint32_t wind = ~((uint32_t) b[7] << 16 | (uint32_t) b[8] << 8 | b[9]);
+  r.wind_gust = digits(wind >> 12, 3, 0.1f);
+  r.wind_speed = digits((wind & 0xFF) << 4 | (wind >> 8 & 0x0F), 3, 0.1f);
+  r.wind_direction = digits(b[10] << 4 | b[11] >> 4, 3, 1.0f);
+
+  // Rain takes the place of temperature, battery and humidity
+  if (b[16] & 0x01) {
+    r.rain = digits(~((uint32_t) b[12] << 16 | (uint32_t) b[13] << 8 | b[14]), 6, 0.1f);
+    return Result::OK;
   }
 
-  uint16_t received_digest =
-      ((uint16_t)x[0] << 8) | x[1];
+  r.battery_low = (b[13] & 0x02) == 0;
+  r.humidity = digits(b[14], 2, 1.0f);
 
-  if (digest != received_digest)
-    return result;
-
-  // Zusätzliche Prüfsumme
-  uint8_t checksum = 0;
-
-  for (int k = 2; k < 18; k++)
-    checksum += x[k];
-
-  if (checksum != 0xFF)
-    return result;
-
-  // Sensortyp und Telegrammflags
-  uint8_t sensor_type = x[6] >> 4;
-  uint8_t flags = x[16] & 0x0F;
-
-  if (sensor_type != 1)
-    return result;
-
-  result.valid = true;
-
-  // Winddaten
-  uint8_t iw7 = x[7] ^ 0xFF;
-  uint8_t iw8 = x[8] ^ 0xFF;
-  uint8_t iw9 = x[9] ^ 0xFF;
-
-  uint8_t gust_1 = iw7 >> 4;
-  uint8_t gust_2 = iw7 & 0x0F;
-  uint8_t gust_3 = iw8 >> 4;
-
-  uint8_t avg_1 = iw9 >> 4;
-  uint8_t avg_2 = iw9 & 0x0F;
-  uint8_t avg_3 = iw8 & 0x0F;
-
-  uint8_t dir_1 = (x[10] >> 4) & 0x0F;
-  uint8_t dir_2 = x[10] & 0x0F;
-  uint8_t dir_3 = (x[11] >> 4) & 0x0F;
-
-  bool wind_valid =
-      gust_1 <= 9 && gust_2 <= 9 && gust_3 <= 9 &&
-      avg_1 <= 9 && avg_2 <= 9 && avg_3 <= 9 &&
-      dir_1 <= 9 && dir_2 <= 9 && dir_3 <= 9;
-
-  if (wind_valid) {
-    int gust_raw =
-        gust_1 * 100 + gust_2 * 10 + gust_3;
-
-    int avg_raw =
-        avg_1 * 100 + avg_2 * 10 + avg_3;
-
-    int direction_raw =
-        dir_1 * 100 + dir_2 * 10 + dir_3;
-
-    result.wind_gust = gust_raw * 0.1f;
-    result.wind_speed = avg_raw * 0.1f;
-    result.wind_direction = direction_raw;
-    result.wind_valid = true;
+  // Below zero the station sends 1000 minus the value. The 3-in-1 wind gauge
+  // PN 7002531 sends the plain value instead, which would give less than -50 °C.
+  const float tenths = digits(b[12] << 4 | b[13] >> 4, 3, 1.0f);
+  if (!(b[13] & 0x08)) {
+    r.temperature = tenths * 0.1f;
+  } else {
+    r.temperature = (tenths < 500 ? -tenths : tenths - 1000) * 0.1f;
   }
 
-  // Batterie, Temperatur, Feuchte und UV
-  if (flags == 0) {
-    // Batteriestatus: nur hier gültig, in Regentelegrammen
-    // enthält Byte 13 Ziffern der Regenmenge
-    result.battery_ok = (x[13] >> 1) & 1;
-    result.battery_valid = true;
-
-    uint8_t temp_hundreds = x[12] >> 4;
-    uint8_t temp_tens = x[12] & 0x0F;
-    uint8_t temp_units = x[13] >> 4;
-
-    uint8_t hum_tens = x[14] >> 4;
-    uint8_t hum_units = x[14] & 0x0F;
-
-    bool temp_hum_valid =
-        temp_hundreds <= 9 &&
-        temp_tens <= 9 &&
-        temp_units <= 9 &&
-        hum_tens <= 9 &&
-        hum_units <= 9;
-
-    if (temp_hum_valid) {
-      bool negative = (x[13] >> 3) & 1;
-
-      int temp_raw =
-          temp_hundreds * 100 +
-          temp_tens * 10 +
-          temp_units;
-
-      float temperature =
-          (negative ? temp_raw - 1000 : temp_raw) * 0.1f;
-
-      if (temperature < -50.0f)
-        temperature = -temp_raw * 0.1f;
-
-      result.temperature = temperature;
-      result.humidity = hum_tens * 10 + hum_units;
-      result.temperature_humidity_valid = true;
-    }
-
-    // UV-Index
-    uint8_t uv15 = x[15] ^ 0xFF;
-    uint8_t uv16 = (x[16] ^ 0xFF) & 0xF0;
-
-    uint8_t uv_1 = uv15 >> 4;
-    uint8_t uv_2 = uv15 & 0x0F;
-    uint8_t uv_3 = uv16 >> 4;
-
-    bool uv_valid =
-        uv15 <= 0x99 &&
-        uv16 <= 0x90 &&
-        uv_1 <= 9 &&
-        uv_2 <= 9 &&
-        uv_3 <= 9;
-
-    if (uv_valid) {
-      int uv_raw =
-          uv_1 * 100 + uv_2 * 10 + uv_3;
-
-      result.uv_index = uv_raw * 0.1f;
-      result.uv_valid = true;
-    }
-  }
-
-  // Niederschlag
-  else if (flags == 1) {
-    uint8_t ir12 = x[12] ^ 0xFF;
-    uint8_t ir13 = x[13] ^ 0xFF;
-    uint8_t ir14 = x[14] ^ 0xFF;
-
-    uint8_t r1 = ir12 >> 4;
-    uint8_t r2 = ir12 & 0x0F;
-    uint8_t r3 = ir13 >> 4;
-    uint8_t r4 = ir13 & 0x0F;
-    uint8_t r5 = ir14 >> 4;
-    uint8_t r6 = ir14 & 0x0F;
-
-    bool rain_valid =
-        r1 <= 9 && r2 <= 9 &&
-        r3 <= 9 && r4 <= 9 &&
-        r5 <= 9 && r6 <= 9;
-
-    if (rain_valid) {
-      int rain_raw =
-          r1 * 100000 +
-          r2 * 10000 +
-          r3 * 1000 +
-          r4 * 100 +
-          r5 * 10 +
-          r6;
-
-      result.rain_total = rain_raw * 0.1f;
-      result.rain_valid = true;
-    }
-  }
-
-  return result;
+  if ((b[16] & 0x0F) == 0)
+    r.uv_index = digits(~((uint32_t) b[15] << 4 | b[16] >> 4), 3, 0.1f);
+  return Result::OK;
 }
 
 }  // namespace bresser

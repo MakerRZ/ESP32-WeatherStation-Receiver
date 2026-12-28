@@ -62,3 +62,9 @@ with a time server for your country.
 - If the rain total of the station restarts, for example after a battery change,
   daily rainfall can stay at 0 until the next midnight.
 - The outdoor unit does not send air pressure.
+
+## License
+
+The decoder in `components/bresser_decoder` is ported from
+[rtl_433](https://github.com/merbanan/rtl_433) and licensed under
+GPL-2.0-or-later, see the `COPYING` file in that folder.

@@ -1,6 +1,6 @@
-
 #pragma once
 
+#include <cmath>
 #include <vector>
 
 #include "esphome/core/component.h"
@@ -45,42 +45,30 @@ class BresserComponent : public esphome::Component {
     battery_sensor_ = s;
   }
 
+  // Called from "on_packet" in the YAML
   void decode(const std::vector<uint8_t> &packet) {
-    auto data = bresser::decode(packet);
-
-    if (!data.valid)
+    Reading r;
+    if (bresser::decode(packet, r) != Result::OK)
       return;
 
-    if (data.battery_valid && battery_sensor_ != nullptr)
-      battery_sensor_->publish_state(!data.battery_ok);
+    publish_(temperature_sensor_, r.temperature);
+    publish_(humidity_sensor_, r.humidity);
+    publish_(wind_speed_sensor_, r.wind_speed);
+    publish_(wind_gust_sensor_, r.wind_gust);
+    publish_(wind_direction_sensor_, r.wind_direction);
+    publish_(uv_sensor_, r.uv_index);
+    publish_(rain_sensor_, r.rain);
 
-    if (data.wind_valid) {
-      if (wind_gust_sensor_ != nullptr)
-        wind_gust_sensor_->publish_state(data.wind_gust);
-
-      if (wind_speed_sensor_ != nullptr)
-        wind_speed_sensor_->publish_state(data.wind_speed);
-
-      if (wind_direction_sensor_ != nullptr)
-        wind_direction_sensor_->publish_state(data.wind_direction);
-    }
-
-    if (data.temperature_humidity_valid) {
-      if (temperature_sensor_ != nullptr)
-        temperature_sensor_->publish_state(data.temperature);
-
-      if (humidity_sensor_ != nullptr)
-        humidity_sensor_->publish_state(data.humidity);
-    }
-
-    if (data.uv_valid && uv_sensor_ != nullptr)
-      uv_sensor_->publish_state(data.uv_index);
-
-    if (data.rain_valid && rain_sensor_ != nullptr)
-      rain_sensor_->publish_state(data.rain_total);
+    if (r.battery_low >= 0 && battery_sensor_ != nullptr)
+      battery_sensor_->publish_state(r.battery_low != 0);
   }
 
  protected:
+  static void publish_(esphome::sensor::Sensor *s, float value) {
+    if (s != nullptr && !std::isnan(value))
+      s->publish_state(value);
+  }
+
   esphome::sensor::Sensor *temperature_sensor_{nullptr};
   esphome::sensor::Sensor *humidity_sensor_{nullptr};
   esphome::sensor::Sensor *wind_speed_sensor_{nullptr};
