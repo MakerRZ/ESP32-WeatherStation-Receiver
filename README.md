@@ -107,14 +107,12 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
    wifi_password: "your-wifi-password"
    ```
 
-   The **Vevor** configurations also need these three entries:
+   The **Vevor** configurations also need these two entries:
 
    ```yaml
    # 32 random bytes in Base64, e.g. from: openssl rand -base64 32
    wetterstation__encryption_key: "your-key"
    ota_password: "your-ota-password"
-   # at least 8 characters
-   fallback_password: "your-fallback-password"
    ```
 
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
@@ -128,7 +126,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 ### Good to know
 
 - **Infactory:** The configuration only accepts sensors on channel 3. Set your sensor to channel 3 or change `x.channel != 3` in the YAML.
-- **Vevor:** If a neighbour has the same station, enter the ID from the log as `sensor_id` in the YAML.
+- **Vevor:** If a neighbour has the same station, enter the ID from the log as `station_id` in the YAML.
 
 # Troubleshooting
 
@@ -148,6 +146,5 @@ Special thanks to:
 
 - **[Martin-Laclaustra](https://github.com/Martin-Laclaustra)** – For developing the original BresserWeatherSensorReceiver library.
 - **[RTL_433 - project](https://github.com/merbanan/rtl_433)** - without them, this project would not have been possible
-- **[Parrel](https://github.com/parrel/esphome-vevor-7in1)** – For further development and adaptation of the receiver library for ESP32 and ESPHome.
 
 Thank you to all developers and contributors who make their work available to the open-source community. Their contributions provide a valuable foundation for projects like this one.

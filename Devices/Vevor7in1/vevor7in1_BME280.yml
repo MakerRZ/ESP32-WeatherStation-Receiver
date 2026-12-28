@@ -29,12 +29,6 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
-  ap:
-    ssid: "Weather Station Fallback"
-    password: !secret fallback_password
-
-captive_portal:
-
 web_server:
   port: 80
   version: 2
@@ -146,7 +140,7 @@ external_components:
       path: Devices/Vevor7in1/components
     refresh: 0s
     components:
-      - vevor_decoder
+      - vevor7in1_decoder
 
 spi:
   clk_pin: GPIO4
@@ -158,8 +152,10 @@ cc1101:
   id: radio
   cs_pin: GPIO10
   gdo0_pin: GPIO1
+  # Slower than the default of 1 MHz, for reliable reading over jumper wires
+  data_rate: 200kHz
 
-  frequency: 868.40MHz
+  frequency: 868.35MHz
   modulation_type: 2-FSK
   symbol_rate: 11260
   fsk_deviation: 38kHz
@@ -172,10 +168,10 @@ cc1101:
   sync1: 0xCA
   sync0: 0x54
 
-vevor_decoder:
+vevor7in1_decoder:
   cc1101_id: radio
   # Set this once you have seen your station's id in the logs, so a neighbour's station cannot feed data into your sensors.
-  #sensor_id: 0x1A2B
+  #station_id: 0x1A2B
 
   temperature:
     name: "Outdoor Temperature"
