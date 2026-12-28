@@ -35,6 +35,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
   - and more. See the [full list](Devices/AmbientWeather_WS2902/readme.md#compatible-stations)
 - Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
 - Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](Devices/Ecowitt_WS80_WS90/readme.md))
+- Other Ecowitt / Fine Offset sensors, e.g. WH31, WH40, WH51, also several at once, experimental ([info](Devices/Ecowitt_Sensors/readme.md))
 - Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](Devices/Davis_VantagePro2/readme.md))
 
 (More may follow)
@@ -95,6 +96,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 | WS2902 / Fine Offset 7-in-1 | [Guide](Devices/AmbientWeather_WS2902/readme.md) | 868 MHz (EU), other versions see guide |
 | Fine Offset WH1080 / WH3080 | [Guide](Devices/FineOffset_WH1080/readme.md) | 868 MHz (EU), other versions see guide |
 | Ecowitt WS80 / WS90 | [Guide](Devices/Ecowitt_WS80_WS90/readme.md) | 868 MHz |
+| Other Ecowitt sensors, several at once | [Guide](Devices/Ecowitt_Sensors/readme.md) | 868 MHz (EU), other versions see guide |
 | Davis Vantage Pro2 / Pro2 Plus | [Guide](Devices/Davis_VantagePro2/readme.md) | 868 MHz (EU) |
 
 ### Step by step
