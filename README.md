@@ -35,7 +35,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
   - and more. See the [full list](Devices/AmbientWeather_WS2902/readme.md#compatible-stations)
 - Fine Offset WH1080 / WH3080 (e.g. Froggit WH1080), experimental ([info](Devices/FineOffset_WH1080/readme.md))
 - Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](Devices/Ecowitt_WS80_WS90/readme.md))
-- Other Ecowitt / Fine Offset sensors, e.g. WH31, WH40, WH51, also several at once, experimental ([info](Devices/Ecowitt_Sensors/readme.md))
+- Ecowitt / Fine Offset sensors (e.g. WH31, WH40, WH51, also several at once); experimental ([info](Devices/Ecowitt_Sensors/readme.md))
 - Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](Devices/Davis_VantagePro2/readme.md))
 
 (More may follow)
