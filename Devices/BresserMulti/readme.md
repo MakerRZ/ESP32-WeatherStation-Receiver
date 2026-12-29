@@ -25,11 +25,14 @@ total, battery, RSSI, link quality, frequency offset; UV index (6-in-1 and
 
 1. Wire the CC1101 as shown in the [main readme](../../README.md#wiring). Use a
    module and antenna for 868 MHz.
-2. Create a new device in the ESPHome Device Builder (2026.8.0 or newer) and
+2. Create a new device in the ESPHome Device Builder (2026.9.0 or newer) and
    replace its YAML with one of the files above. The decoder is downloaded from
    this repository automatically.
-3. WiFi version only: Make sure `wifi_ssid` and `wifi_password` are set in your
-   ESPHome secrets.
+3. WiFi version only: Make sure `wifi_ssid`, `wifi_password` and
+   `weatherstation__encryption_key` are set in your ESPHome secrets, see
+   [main readme](../../README.md#step-by-step). If your ESP32 already runs an
+   older version, see
+   [Update an existing device](../../README.md#update-an-existing-device) first.
 4. Flash the ESP32-C3 and open the log. In the version without WiFi, set
    `log_level` to `INFO` first. Every telegram appears with the station type,
    the station ID and its values:

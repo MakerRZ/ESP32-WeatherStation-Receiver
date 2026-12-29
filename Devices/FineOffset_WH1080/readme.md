@@ -18,17 +18,22 @@ with OOK. If nothing arrives within five minutes, try FSK.
 
 | File | Radio | ESPHome |
 |------|-------|---------|
-| [`FineOffset_WH1080_OOK.yml`](FineOffset_WH1080_OOK.yml) | OOK | 2026.2.0 or newer |
-| [`FineOffset_WH1080_FSK.yml`](FineOffset_WH1080_FSK.yml) | FSK | 2026.8.0 or newer |
+| [`FineOffset_WH1080_OOK.yml`](FineOffset_WH1080_OOK.yml) | OOK | 2026.9.0 or newer |
+| [`FineOffset_WH1080_FSK.yml`](FineOffset_WH1080_FSK.yml) | FSK | 2026.9.0 or newer |
 
 ## Usage
 
-1. Create a new device in the ESPHome Device Builder and replace its YAML with
+1. Create a new device in the ESPHome Device Builder (2026.9.0 or newer) and
+   replace its YAML with
    one of the files above. The decoder is downloaded from this repository
    automatically.
 2. Set `frequency`: 868.25 MHz (Europe), 915 MHz (USA) or 433.92 MHz. Use a
    CC1101 module and antenna for that band.
-3. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
+3. Make sure `wifi_ssid`, `wifi_password` and
+   `weatherstation__encryption_key` are set in your ESPHome secrets, see
+   [main readme](../../README.md#step-by-step). If your ESP32 already runs an
+   older version, see
+   [Update an existing device](../../README.md#update-an-existing-device) first.
 4. Flash the ESP32-C3 and open the log. The station sends about every 48 seconds.
 5. Enter the ID from the log as `station_id` to ignore neighbouring stations.
 

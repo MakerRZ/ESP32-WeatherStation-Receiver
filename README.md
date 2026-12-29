@@ -144,20 +144,17 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 ### Step by step
 
-1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer, Vevor needs 2026.9.0 or newer and Infactory needs 2026.11.0 or newer.
-2. Add your WiFi credentials to the ESPHome secrets:
+1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. The configurations need ESPHome 2026.9.0 or newer, Infactory needs 2026.11.0 or newer.
+2. Add your WiFi credentials and an encryption key to the ESPHome secrets. The key encrypts the connection to Home Assistant and firmware updates over WiFi:
 
    ```yaml
    wifi_ssid: "your-wifi-name"
    wifi_password: "your-wifi-password"
-   ```
-
-   The **Vevor** configurations also need this entry:
-
-   ```yaml
    # 32 random bytes in Base64, e.g. from: openssl rand -base64 32
-   wetterstation__encryption_key: "your-key"
+   weatherstation__encryption_key: "your-key"
    ```
+
+   The **Vevor** configurations use the name `wetterstation__encryption_key` for the key instead.
 
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
 
@@ -166,6 +163,23 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 4. Connect the ESP32 via USB and flash it. Later updates work over WiFi.
 5. Open the log and wait for the first values. Depending on the station, this can take a few minutes.
 6. Add the device in Home Assistant under **Settings → Devices & services**. It is usually discovered automatically.
+
+### Update an existing device
+
+This is only needed if your ESP32 already runs an older version without encryption and you update it over WiFi. For Vevor, see the [Vevor guide](Devices/Vevor7in1/readme.md#update-from-a-version-with-ota_password).
+
+1. Add `weatherstation__encryption_key` to your ESPHome secrets. Keep your old YAML and only change its `api:` block. If it contains `reboot_timeout`, keep that line:
+
+   ```yaml
+   api:
+     encryption:
+       key: !secret weatherstation__encryption_key
+   ```
+
+2. Install it with ESPHome 2026.9.0 or newer. The log then shows `Encryption: offered, plaintext accepted`. If Home Assistant asks for the encryption key, enter the key from your secrets.
+3. Switch to the new YAML and install it. The log then shows `Encryption: required`.
+
+If you flash via USB, you can install the new YAML directly.
 
 ### Good to know
 

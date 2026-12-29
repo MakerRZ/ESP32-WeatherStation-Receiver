@@ -46,7 +46,7 @@ external_components:
 esphome:
   name: bresser-7in1
   friendly_name: Bresser 7-in-1
-  min_version: 2026.8.0
+  min_version: 2026.9.0
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -61,10 +61,14 @@ wifi:
   reboot_timeout: 0s
 
 api:
+  encryption:
+    key: !secret weatherstation__encryption_key
   reboot_timeout: 0s
 
 ota:
   - platform: esphome
+    # Encrypted with the key from the api block above
+    encryption:
 
 logger:
   level: ${log_level}

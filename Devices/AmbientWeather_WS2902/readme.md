@@ -63,10 +63,15 @@ Sources: [wetterstationsforum.info](https://wetterstationsforum.info/wiki/doku.p
 
 ## Usage
 
-1. Create a new device in the ESPHome Device Builder and replace its YAML with
+1. Create a new device in the ESPHome Device Builder (2026.9.0 or newer) and
+   replace its YAML with
    [`AmbientWeather_WS2902.yml`](AmbientWeather_WS2902.yml). The decoder is
    downloaded from this repository automatically.
-2. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
+2. Make sure `wifi_ssid`, `wifi_password` and
+   `weatherstation__encryption_key` are set in your ESPHome secrets, see
+   [main readme](../../README.md#step-by-step). If your ESP32 already runs an
+   older version, see
+   [Update an existing device](../../README.md#update-an-existing-device) first.
 3. Flash the ESP32-C3 and open the log. The station sends about every 16 seconds.
 4. Enter the ID from the log as `station_id` to ignore neighbouring stations.
    The ID changes when the batteries are replaced.

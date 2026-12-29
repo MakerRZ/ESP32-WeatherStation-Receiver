@@ -11,9 +11,13 @@ logger:
   level: DEBUG
 
 api:
+  encryption:
+    key: !secret weatherstation__encryption_key
 
 ota:
   - platform: esphome
+    # Encrypted with the key from the api block above
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid

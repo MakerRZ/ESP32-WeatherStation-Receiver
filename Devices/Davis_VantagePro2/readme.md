@@ -38,10 +38,15 @@ Use a CC1101 module and antenna made for 868 MHz.
 
 ## Usage
 
-1. Create a new device in the ESPHome Device Builder and replace its YAML with
+1. Create a new device in the ESPHome Device Builder (2026.9.0 or newer) and
+   replace its YAML with
    [`Davis_VantagePro2.yml`](Davis_VantagePro2.yml). The
    decoder is downloaded from this repository automatically.
-2. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
+2. Make sure `wifi_ssid`, `wifi_password` and
+   `weatherstation__encryption_key` are set in your ESPHome secrets, see
+   [main readme](../../README.md#step-by-step). If your ESP32 already runs an
+   older version, see
+   [Update an existing device](../../README.md#update-an-existing-device) first.
 3. Flash the ESP32-C3 via USB and open the log.
 
 `Transmitter ID 1 found` should appear, usually in less than a minute.
