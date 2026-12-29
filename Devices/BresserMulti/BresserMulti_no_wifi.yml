@@ -1,0 +1,310 @@
+# Bresser 5-in-1, 6-in-1 and 7-in-1 Weather Stations, combined receiver
+#
+# ESPHome example using an ESP32-C3 and CC1101
+#
+# Version without WiFi: prints one JSON line per telegram on the USB port,
+# 115200 baud: {"model":"6in1","temperature":4.3,"humidity":87,...}
+# Values not received yet are null. Ignore lines that do not start with "{".
+# No Home Assistant connection, no OTA updates (flash over USB).
+#
+# Repository:
+# https://github.com/MakerRZ/ESP32-WeatherStation-Receiver
+#
+# Hardware:
+# ESP32-C3 DevKitM-1
+# CC1101 868 MHz module
+#
+# Wiring:
+# CC1101 VCC  -> 3V3
+# CC1101 GND  -> GND
+# CC1101 SCK  -> GPIO4
+# CC1101 MISO -> GPIO5
+# CC1101 MOSI -> GPIO2
+# CC1101 CS   -> GPIO10
+# CC1101 GDO0 -> GPIO1
+
+substitutions:
+  frequency: "868.3MHz"
+
+  # 0 accepts every station. Enter your own IDs from the log
+  # to ignore neighbours, e.g. "0x80", "0x188002C3" or "0x1234"
+  station_id_5in1: "0"
+  station_id_6in1: "0"
+  station_id_7in1: "0"
+
+  # Native USB of the ESP32-C3 (e.g. LOLIN C3): USB_SERIAL_JTAG
+  # Boards with a USB-serial chip (CP2102, CH340): UART0
+  usb_port: USB_SERIAL_JTAG
+
+  # INFO also shows the station IDs, DEBUG shows ignored packets as well
+  log_level: WARN
+
+# The decoder is downloaded from GitHub automatically
+external_components:
+  - source:
+      type: git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Receiver.git
+      ref: main
+      path: Devices/BresserMulti/components
+    refresh: 0s
+    components:
+      - bressermulti_decoder
+
+esphome:
+  name: bresser-multi-usb
+  friendly_name: Bresser Multi USB
+  min_version: 2026.8.0
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: ${log_level}
+  baud_rate: 115200
+  hardware_uart: ${usb_port}
+
+# SPI interface for the CC1101
+spi:
+  clk_pin: GPIO4
+  miso_pin: GPIO5
+  mosi_pin: GPIO2
+
+# CC1101 radio configuration, identical for all three station types
+cc1101:
+  id: radio
+  cs_pin: GPIO10
+  gdo0_pin: GPIO1
+
+  frequency: ${frequency}
+  modulation_type: 2-FSK
+  symbol_rate: 8210
+  fsk_deviation: 57kHz
+  filter_bandwidth: 270kHz
+  # Keeps frequency correction and clock recovery active on weak signals
+  foc_bs_cs_gate: false
+
+  packet_mode: true
+  packet_length: 26          # longest of the three telegrams
+  crc_enable: false          # the decoder checks the telegram
+
+  sync_mode: 16/16
+  sync1: 0x2D
+  sync0: 0xD4
+
+# --------------------------------------------------
+# JSON output
+# Every new value restarts the 50 ms delay, so that all values
+# of one telegram end up in a single line.
+# --------------------------------------------------
+
+script:
+  - id: send_5in1
+    mode: restart
+    then:
+      - delay: 50ms
+      - lambda: |-
+          std::string line = "{\"model\":\"5in1\"";
+          char buf[48];
+          auto add = [&](const char *key, float value, int decimals) {
+            if (std::isnan(value))
+              snprintf(buf, sizeof(buf), ",\"%s\":null", key);
+            else
+              snprintf(buf, sizeof(buf), ",\"%s\":%.*f", key, decimals, value);
+            line += buf;
+          };
+          add("temperature", id(s5in1_temperature).state, 1);
+          add("humidity", id(s5in1_humidity).state, 0);
+          add("rain", id(s5in1_rain).state, 1);
+          add("wind_speed", id(s5in1_wind_speed).state, 1);
+          add("wind_gust", id(s5in1_wind_gust).state, 1);
+          add("wind_direction", id(s5in1_wind_direction).state, 0);
+          line += ",\"battery_low\":";
+          line += !id(s5in1_battery_low).has_state() ? "null" : (id(s5in1_battery_low).state ? "true" : "false");
+          add("rssi", id(s5in1_rssi).state, 1);
+          line += "}";
+          printf("%s\n", line.c_str());
+          fflush(stdout);
+
+  - id: send_6in1
+    mode: restart
+    then:
+      - delay: 50ms
+      - lambda: |-
+          std::string line = "{\"model\":\"6in1\"";
+          char buf[48];
+          auto add = [&](const char *key, float value, int decimals) {
+            if (std::isnan(value))
+              snprintf(buf, sizeof(buf), ",\"%s\":null", key);
+            else
+              snprintf(buf, sizeof(buf), ",\"%s\":%.*f", key, decimals, value);
+            line += buf;
+          };
+          add("temperature", id(s6in1_temperature).state, 1);
+          add("humidity", id(s6in1_humidity).state, 0);
+          add("rain", id(s6in1_rain).state, 1);
+          add("wind_speed", id(s6in1_wind_speed).state, 1);
+          add("wind_gust", id(s6in1_wind_gust).state, 1);
+          add("wind_direction", id(s6in1_wind_direction).state, 0);
+          add("uv_index", id(s6in1_uv_index).state, 1);
+          line += ",\"battery_low\":";
+          line += !id(s6in1_battery_low).has_state() ? "null" : (id(s6in1_battery_low).state ? "true" : "false");
+          add("rssi", id(s6in1_rssi).state, 1);
+          line += "}";
+          printf("%s\n", line.c_str());
+          fflush(stdout);
+
+  - id: send_7in1
+    mode: restart
+    then:
+      - delay: 50ms
+      - lambda: |-
+          std::string line = "{\"model\":\"7in1\"";
+          char buf[48];
+          auto add = [&](const char *key, float value, int decimals) {
+            if (std::isnan(value))
+              snprintf(buf, sizeof(buf), ",\"%s\":null", key);
+            else
+              snprintf(buf, sizeof(buf), ",\"%s\":%.*f", key, decimals, value);
+            line += buf;
+          };
+          add("temperature", id(s7in1_temperature).state, 1);
+          add("humidity", id(s7in1_humidity).state, 0);
+          add("rain", id(s7in1_rain).state, 1);
+          add("wind_speed", id(s7in1_wind_speed).state, 1);
+          add("wind_gust", id(s7in1_wind_gust).state, 1);
+          add("wind_direction", id(s7in1_wind_direction).state, 0);
+          add("uv_index", id(s7in1_uv_index).state, 1);
+          add("illuminance", id(s7in1_illuminance).state, 0);
+          line += ",\"battery_low\":";
+          line += !id(s7in1_battery_low).has_state() ? "null" : (id(s7in1_battery_low).state ? "true" : "false");
+          add("rssi", id(s7in1_rssi).state, 1);
+          line += "}";
+          printf("%s\n", line.c_str());
+          fflush(stdout);
+
+# --------------------------------------------------
+# Packet decoder
+# To remove a station type, delete its script AND its block here.
+# --------------------------------------------------
+
+bressermulti_decoder:
+  cc1101_id: radio
+
+  station_5in1:
+    station_id: ${station_id_5in1}
+    temperature:
+      id: s5in1_temperature
+      <<: &on_5in1
+        internal: true
+        on_value:
+          - script.execute: send_5in1
+    humidity:
+      id: s5in1_humidity
+      <<: *on_5in1
+    rain:
+      id: s5in1_rain
+      <<: *on_5in1
+    wind_speed:
+      id: s5in1_wind_speed
+      <<: *on_5in1
+    wind_gust:
+      id: s5in1_wind_gust
+      <<: *on_5in1
+    wind_direction:
+      id: s5in1_wind_direction
+      <<: *on_5in1
+    battery_low:
+      id: s5in1_battery_low
+      internal: true
+    rssi:
+      id: s5in1_rssi
+      internal: true
+    link_quality:
+      id: s5in1_link_quality
+      internal: true
+    frequency_offset:
+      id: s5in1_frequency_offset
+      internal: true
+
+  station_6in1:
+    station_id: ${station_id_6in1}
+    temperature:
+      id: s6in1_temperature
+      <<: &on_6in1
+        internal: true
+        on_value:
+          - script.execute: send_6in1
+    humidity:
+      id: s6in1_humidity
+      <<: *on_6in1
+    rain:
+      id: s6in1_rain
+      <<: *on_6in1
+    wind_speed:
+      id: s6in1_wind_speed
+      <<: *on_6in1
+    wind_gust:
+      id: s6in1_wind_gust
+      <<: *on_6in1
+    wind_direction:
+      id: s6in1_wind_direction
+      <<: *on_6in1
+    uv_index:
+      id: s6in1_uv_index
+      <<: *on_6in1
+    battery_low:
+      id: s6in1_battery_low
+      internal: true
+    rssi:
+      id: s6in1_rssi
+      internal: true
+    link_quality:
+      id: s6in1_link_quality
+      internal: true
+    frequency_offset:
+      id: s6in1_frequency_offset
+      internal: true
+
+  station_7in1:
+    station_id: ${station_id_7in1}
+    temperature:
+      id: s7in1_temperature
+      <<: &on_7in1
+        internal: true
+        on_value:
+          - script.execute: send_7in1
+    humidity:
+      id: s7in1_humidity
+      <<: *on_7in1
+    rain:
+      id: s7in1_rain
+      <<: *on_7in1
+    wind_speed:
+      id: s7in1_wind_speed
+      <<: *on_7in1
+    wind_gust:
+      id: s7in1_wind_gust
+      <<: *on_7in1
+    wind_direction:
+      id: s7in1_wind_direction
+      <<: *on_7in1
+    uv_index:
+      id: s7in1_uv_index
+      <<: *on_7in1
+    illuminance:
+      id: s7in1_illuminance
+      <<: *on_7in1
+    battery_low:
+      id: s7in1_battery_low
+      internal: true
+    rssi:
+      id: s7in1_rssi
+      internal: true
+    link_quality:
+      id: s7in1_link_quality
+      internal: true
+    frequency_offset:
+      id: s7in1_frequency_offset
+      internal: true

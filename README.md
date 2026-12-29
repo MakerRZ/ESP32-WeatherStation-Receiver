@@ -25,6 +25,7 @@ By the end of 2026, a custom receiver can be built for a few specific weather st
 - Bresser 5-in-1 (older protocol), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Bresser5in1/readme.md))
 - Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
 - Bresser 7-in-1 (e.g. WLAN ClearView) ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Bresser7in1/readme.md))
+- Bresser 5-in-1, 6-in-1 and 7-in-1 combined in one receiver ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/BresserMulti/readme.md))
 - Davis Vantage Pro2 / Pro2 Plus (EU version, 868 MHz), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Davis_VantagePro2/readme.md))
 - Ecowitt / Fine Offset sensors (e.g. WH31, WH40, WH51, also several at once); experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Ecowitt_Sensors/readme.md))
 - Ecowitt / Fine Offset WS80 and WS90 (Wittboy), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Ecowitt_WS80_WS90/readme.md))
@@ -132,6 +133,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 | Bresser 6-in-1 | [Guide](Devices/Bresser6in1/readme.md), [Basic](Devices/Bresser6in1/Bresser6in1_plainsensor.yml), [with dew point](Devices/Bresser6in1/Bresser6in1_dewpoint.yml), [with dew point and rainfall](Devices/Bresser6in1/Bresser6in1_dewpoint_rainfall.yml), [with station filter](Devices/Bresser6in1/Bresser6in1_station_filter.yml) | 868 MHz |
 | Bresser 7-in-1 | [Guide](Devices/Bresser7in1/readme.md), [Basic](Devices/Bresser7in1/Bresser7in1.yml) | 868 MHz |
 | Bresser 5-in-1 | [Guide](Devices/Bresser5in1/readme.md), [Basic](Devices/Bresser5in1/Bresser5in1.yml) | 868 MHz |
+| Bresser 5-in-1, 6-in-1 and 7-in-1 combined | [Guide](Devices/BresserMulti/readme.md), [WiFi](Devices/BresserMulti/BresserMulti.yml), [without WiFi, JSON via USB](Devices/BresserMulti/BresserMulti_no_wifi.yml) | 868 MHz |
 | Vevor 7-in-1 | [Guide](Devices/Vevor7in1/readme.md), [Basic](Devices/Vevor7in1/vevor7in1.yml), [with BME280](Devices/Vevor7in1/vevor7in1_BME280.yml), [with BME280 and dew point](Devices/Vevor7in1/vevor7in1_BME280_dewpoint.yml) | 868 MHz |
 | Infactory Wireless Sensor | [Guide](Devices/Infactory_WirelessOutdoorSensor/readme.md), [Infactory](Devices/Infactory_WirelessOutdoorSensor/Infactory.yml) | 433 MHz |
 | WS2902 / Fine Offset 7-in-1 | [Guide](Devices/AmbientWeather_WS2902/readme.md) | 868 MHz (EU), other versions see guide |

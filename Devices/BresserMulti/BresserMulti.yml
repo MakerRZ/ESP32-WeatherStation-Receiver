@@ -1,0 +1,192 @@
+# Bresser 5-in-1, 6-in-1 and 7-in-1 Weather Stations, combined receiver
+#
+# ESPHome example using an ESP32-C3 and CC1101
+#
+# Repository:
+# https://github.com/MakerRZ/ESP32-WeatherStation-Receiver
+#
+# Hardware:
+# ESP32-C3 DevKitM-1
+# CC1101 868 MHz module
+#
+# Wiring:
+# CC1101 VCC  -> 3V3
+# CC1101 GND  -> GND
+# CC1101 SCK  -> GPIO4
+# CC1101 MISO -> GPIO5
+# CC1101 MOSI -> GPIO2
+# CC1101 CS   -> GPIO10
+# CC1101 GDO0 -> GPIO1
+
+substitutions:
+  frequency: "868.3MHz"
+
+  # 0 accepts every station. Enter your own IDs from the log
+  # to ignore neighbours, e.g. "0x80", "0x188002C3" or "0x1234"
+  station_id_5in1: "0"
+  station_id_6in1: "0"
+  station_id_7in1: "0"
+
+  # Native USB of the ESP32-C3 (e.g. LOLIN C3): USB_SERIAL_JTAG
+  # Boards with a USB-serial chip (CP2102, CH340): UART0
+  usb_port: USB_SERIAL_JTAG
+
+  # INFO shows every telegram of a station, DEBUG also shows ignored packets
+  log_level: INFO
+
+# The decoder is downloaded from GitHub automatically
+external_components:
+  - source:
+      type: git
+      url: https://github.com/MakerRZ/ESP32-WeatherStation-Receiver.git
+      ref: main
+      path: Devices/BresserMulti/components
+    refresh: 0s
+    components:
+      - bressermulti_decoder
+
+esphome:
+  name: bresser-multi
+  friendly_name: Bresser Multi
+  min_version: 2026.8.0
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+# "reboot_timeout: 0s" prevents the usual restart when WiFi
+# or Home Assistant is not available for a while.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+
+api:
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+
+logger:
+  level: ${log_level}
+  baud_rate: 115200
+  hardware_uart: ${usb_port}
+
+# SPI interface for the CC1101
+spi:
+  clk_pin: GPIO4
+  miso_pin: GPIO5
+  mosi_pin: GPIO2
+
+# CC1101 radio configuration, identical for all three station types
+cc1101:
+  id: radio
+  cs_pin: GPIO10
+  gdo0_pin: GPIO1
+
+  frequency: ${frequency}
+  modulation_type: 2-FSK
+  symbol_rate: 8210
+  fsk_deviation: 57kHz
+  filter_bandwidth: 270kHz
+  # Keeps frequency correction and clock recovery active on weak signals
+  foc_bs_cs_gate: false
+
+  packet_mode: true
+  packet_length: 26          # longest of the three telegrams
+  crc_enable: false          # the decoder checks the telegram
+
+  sync_mode: 16/16
+  sync1: 0x2D
+  sync0: 0xD4
+
+# Packet decoder and sensors
+# Remove the block of every station type you do not have,
+# and any sensor you do not need.
+bressermulti_decoder:
+  cc1101_id: radio
+
+  station_5in1:
+    station_id: ${station_id_5in1}
+
+    temperature:
+      name: 5-in-1 Temperature
+    humidity:
+      name: 5-in-1 Humidity
+    wind_speed:
+      name: 5-in-1 Wind Speed
+    wind_gust:
+      name: 5-in-1 Wind Gust
+    wind_direction:
+      name: 5-in-1 Wind Direction
+    rain:
+      name: 5-in-1 Rain Total
+
+    # Diagnostics
+    battery_low:
+      name: 5-in-1 Battery Outdoor Unit
+    rssi:
+      name: 5-in-1 RSSI
+    link_quality:
+      name: 5-in-1 Link Quality
+    frequency_offset:
+      name: 5-in-1 Frequency Offset
+
+  station_6in1:
+    station_id: ${station_id_6in1}
+
+    temperature:
+      name: 6-in-1 Temperature
+    humidity:
+      name: 6-in-1 Humidity
+    wind_speed:
+      name: 6-in-1 Wind Speed
+    wind_gust:
+      name: 6-in-1 Wind Gust
+    wind_direction:
+      name: 6-in-1 Wind Direction
+    rain:
+      name: 6-in-1 Rain Total
+    uv_index:
+      name: 6-in-1 UV Index
+
+    # Diagnostics
+    battery_low:
+      name: 6-in-1 Battery Outdoor Unit
+    rssi:
+      name: 6-in-1 RSSI
+    link_quality:
+      name: 6-in-1 Link Quality
+    frequency_offset:
+      name: 6-in-1 Frequency Offset
+
+  station_7in1:
+    station_id: ${station_id_7in1}
+
+    temperature:
+      name: 7-in-1 Temperature
+    humidity:
+      name: 7-in-1 Humidity
+    wind_speed:
+      name: 7-in-1 Wind Speed
+    wind_gust:
+      name: 7-in-1 Wind Gust
+    wind_direction:
+      name: 7-in-1 Wind Direction
+    rain:
+      name: 7-in-1 Rain Total
+    uv_index:
+      name: 7-in-1 UV Index
+    illuminance:
+      name: 7-in-1 Illuminance
+
+    # Diagnostics
+    battery_low:
+      name: 7-in-1 Battery Outdoor Unit
+    rssi:
+      name: 7-in-1 RSSI
+    link_quality:
+      name: 7-in-1 Link Quality
+    frequency_offset:
+      name: 7-in-1 Frequency Offset
