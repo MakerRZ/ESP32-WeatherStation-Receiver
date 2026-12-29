@@ -13,7 +13,11 @@ protocol, which ESPHome decodes itself. No additional decoder is needed.
    **Use a module and antenna for 433 MHz**, not 868 MHz.
 2. Create a new device in the ESPHome Device Builder (2026.11.0 or newer) and
    replace its YAML with [`Infactory.yml`](Infactory.yml).
-3. Make sure `wifi_ssid` and `wifi_password` are set in your ESPHome secrets.
+3. Make sure `wifi_ssid`, `wifi_password` and
+   `weatherstation__encryption_key` are set in your ESPHome secrets, see
+   [main readme](../../README.md#step-by-step). If your ESP32 already runs an
+   older version, see
+   [Update an existing device](../../README.md#update-an-existing-device) first.
 4. Set the channel, see below.
 5. Flash the ESP32-C3 and wait for the first values.
 

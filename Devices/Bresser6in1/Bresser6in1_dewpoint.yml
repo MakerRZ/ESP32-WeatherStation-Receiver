@@ -31,7 +31,7 @@ external_components:
 esphome:
   name: bresser-weather
   friendly_name: Bresser Weather Station
-  min_version: 2026.8.0
+  min_version: 2026.9.0
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -42,9 +42,13 @@ logger:
   level: INFO
 
 api:
+  encryption:
+    key: !secret weatherstation__encryption_key
 
 ota:
   platform: esphome
+  # Encrypted with the key from the api block above
+  encryption:
 
 wifi:
   ssid: !secret wifi_ssid
