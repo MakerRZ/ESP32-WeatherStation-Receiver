@@ -19,7 +19,7 @@ logger:
 
 api:
   encryption:
-    key: !secret wetterstation__encryption_key
+    key: !secret weatherstation__encryption_key
 
 ota:
   - platform: esphome
