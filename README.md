@@ -19,8 +19,8 @@ Many, if not all, weather stations transmit weather data via radio waves. These 
 To use the weather data in a different way, you’ll need to build your own receiver. There are various approaches to this, but this project aims to use the data in a smart home setup. To make this accessible even to less experienced hobbyists, the project is designed to be as simple and inexpensive as possible.   
 
 <img width="1242" height="589" alt="Project01" src="https://github.com/user-attachments/assets/a9864d89-8fa9-4f1a-88d0-481c7845dbb2" />
-
-By the end of 2026, a custom receiver can be built for a few specific weather stations:
+#
+By 2027, a custom receiver can be built for a few specific weather stations:
 
 - Bresser 5-in-1 (older protocol), experimental ([info](https://github.com/MakerRZ/ESP32-WeatherStation-Receiver/blob/main/Devices/Bresser5in1/readme.md))
 - Bresser 6-in-1 ([info](https://www.bresser.com/p/bresser-wi-fi-colour-weather-station-with-5-in-1-professional-sensor-7002580))
