@@ -144,7 +144,7 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
 
 ### Step by step
 
-1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer, Infactory needs 2026.11.0 or newer.
+1. Install the [ESPHome Device Builder](https://esphome.io/guides/getting_started_hassio/) or update it. Several configurations need ESPHome 2026.8.0 or newer, Vevor needs 2026.9.0 or newer and Infactory needs 2026.11.0 or newer.
 2. Add your WiFi credentials to the ESPHome secrets:
 
    ```yaml
@@ -152,12 +152,11 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
    wifi_password: "your-wifi-password"
    ```
 
-   The **Vevor** configurations also need these two entries:
+   The **Vevor** configurations also need this entry:
 
    ```yaml
    # 32 random bytes in Base64, e.g. from: openssl rand -base64 32
    wetterstation__encryption_key: "your-key"
-   ota_password: "your-ota-password"
    ```
 
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
