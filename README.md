@@ -154,8 +154,6 @@ The configurations expect the I2C address `0x76`. Some modules use `0x77`. In th
    weatherstation__encryption_key: "your-key"
    ```
 
-   The **Vevor** configurations use the name `wetterstation__encryption_key` for the key instead.
-
 3. Create a new device in the ESPHome Device Builder and replace its YAML with the configuration for your station. The decoders are downloaded from this repository automatically.
 
    **Bresser 6-in-1 and Vevor:** If the YAML contains `timezone`, change it to match where you live. It is set to `Europe/Berlin`, see this [list of time zones](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).

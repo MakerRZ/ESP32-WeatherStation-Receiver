@@ -27,7 +27,7 @@ reception status, time of the last telegram
    wifi_ssid: "your-wifi-name"
    wifi_password: "your-wifi-password"
    # 32 random bytes in Base64, e.g. from: openssl rand -base64 32
-   wetterstation__encryption_key: "your-key"
+   weatherstation__encryption_key: "your-key"
    ```
 
 3. Create a new device in the ESPHome Device Builder (2026.9.0 or newer) and
@@ -44,12 +44,16 @@ reception status, time of the last telegram
 
 ## Update from a version with `ota_password`
 
-Firmware updates over WiFi are now encrypted with your `wetterstation__encryption_key` instead of being protected by a password. If your ESP32 still runs a version with `ota_password`, updating it over WiFi takes two steps:
+Firmware updates over WiFi are now encrypted with your `weatherstation__encryption_key` instead of being protected by a password. If your ESP32 still runs a version with `ota_password`, updating it over WiFi takes two steps:
 
 1. Keep your old YAML with `password: !secret ota_password` and install it once more with ESPHome 2026.9.0 or newer. The log then shows `Encryption: offered, plaintext accepted`.
 2. Switch to the new YAML and install it. The log then shows `Encryption: required`. After that you can delete `ota_password` from your secrets if no other device uses it.
 
 If you flash via USB, you can install the new YAML directly.
+
+The secret `wetterstation__encryption_key` is now called
+`weatherstation__encryption_key`. If you used an earlier version, add the new
+name to your secrets before you switch to the new YAML, and keep the key itself.
 
 ## Set your time zone
 
